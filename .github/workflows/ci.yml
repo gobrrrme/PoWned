@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.2', '8.4']
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php }}
+      - name: Syntax check on every PHP file
+        run: |
+          find . -type f -name '*.php' -not -path './vendor/*' -print0 |
+            xargs -0 -n1 php -l
+      - name: Generated mu-plugin test (from the multisite early-loader fix)
+        if: hashFiles('tests/loader-generator-test.php') != ''
+        run: php tests/loader-generator-test.php
+
+  standards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.2'
+      - name: Install WordPress coding standards + PHP compatibility
+        run: |
+          composer global require --no-interaction \
+            wp-coding-standards/wpcs \
+            dealerdirect/phpcodesniffer-composer-plugin \
+            phpcompatibility/phpcompatibility-wp
+      - name: phpcs
+        run: |
+          ~/.composer/vendor/bin/phpcs -p \
+            --standard=WordPress-Extra,PHPCompatibilityWP \
+            --runtime-set testVersion 7.4- \
+            --extensions=php \
+            powned.php includes/ templates/ uninstall.php
+
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: eslint (browser + worker context)
+        run: |
+          npx --yes eslint@8.57.0 assets/miner.js assets/worker.js \
+            --no-eslintrc --env browser,worker,es2022 \
+            --rule '{"no-undef":"error","no-dupe-keys":"error","no-constant-condition":["error",{"checkLoops":false}],"no-unused-vars":"warn"}'
