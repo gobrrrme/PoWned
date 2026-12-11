@@ -36,6 +36,8 @@ jobs:
           php-version: '8.2'
       - name: Install WordPress coding standards + PHP compatibility
         run: |
+          composer global config minimum-stability alpha
+          composer global config prefer-stable true
           composer global require --no-interaction \
             wp-coding-standards/wpcs:^3.1 \
             phpcompatibility/phpcompatibility-wp:^3.0@alpha
