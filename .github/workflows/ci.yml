@@ -37,8 +37,8 @@ jobs:
       - name: Install WordPress coding standards + PHP compatibility
         run: |
           composer global require --no-interaction \
-            wp-coding-standards/wpcs:^2.3 \
-            phpcompatibility/phpcompatibility-wp:^2.1
+            wp-coding-standards/wpcs:^3.1 \
+            phpcompatibility/phpcompatibility-wp:^3.0@alpha
       - name: phpcs
         run: |
           ~/.composer/vendor/bin/phpcs -p \
@@ -60,5 +60,5 @@ jobs:
             --no-eslintrc --env browser,worker,es2022 \
             --rule '{"no-undef":"error","no-dupe-keys":"error","no-constant-condition":["error",{"checkLoops":false}],"no-unused-vars":"warn"}'
           npx --yes eslint@8.57.0 assets/pw-core.js assets/pw-ui.js \
-            --no-eslintrc --env browser,es2022 \
+            --no-eslintrc --env browser,es2022 --global WorkerGlobalScope \
             --rule '{"no-undef":"error","no-dupe-keys":"error","no-constant-condition":["error",{"checkLoops":false}],"no-unused-vars":"warn"}'
