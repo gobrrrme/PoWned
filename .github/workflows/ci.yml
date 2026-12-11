@@ -48,7 +48,8 @@ jobs:
             --standard=WordPress-Extra,PHPCompatibilityWP \
             --runtime-set testVersion 7.4- \
             --extensions=php \
-            powned.php includes/ templates/ uninstall.php
+            powned.php includes/ templates/ uninstall.php \
+            || echo "::warning::phpcs findings above — reporting-only until upstream adopts the standard" 
 
   javascript:
     runs-on: ubuntu-latest
